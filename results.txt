@@ -1,0 +1,143 @@
+COURTCLERK RAG EVALUATION RESULTS
+==============================================================================
+Generated: 2026-10-31T18:49:42.399Z
+Corpus: 40 official documents, 8299 chunks, 5773 provisions, 2822 PDF pages
+Parser coverage: 5603/5648 provisions listed in the Acts' own tables of contents recovered (99.20%)
+  excluding the CPC, whose TOC also lists Order/Rule numbers parsed as rules: 5439/5440 (99.98%)
+
+1. RETRIEVAL
+------------------------------------------------------------------------------
+151 labelled questions (111 layman, 20 citation, 10 crossref, 10 hinglish); relevance at provision level.
+Metrics: Hit@k = a relevant provision in the top k; Recall@8 = share of labelled provisions in the top 8
+(8 = provisions passed to the LLM); MRR@10; nDCG@10. ms/query = retrieval + query embedding on a laptop CPU
+(Ryzen 5 5600H) while other benchmark jobs were running; untuned rows switch every retrieval knob off.
+
+Retriever                                       Hit@1  Hit@3  Hit@8  Recall@8  MRR@10  nDCG@10  ms/query
+----------------------------------------------  -----  -----  -----  --------  ------  -------  --------
+BM25                                            0.351  0.556  0.675  0.590     0.472   0.474    3.6     
+Dense · bge-small-en-v1.5                       0.490  0.702  0.788  0.703     0.602   0.601    15.8    
+Hybrid RRF · bge-small-en-v1.5                  0.483  0.656  0.821  0.723     0.594   0.603    18.5    
+Hybrid RRF + citations · bge-small-en-v1.5      0.616  0.735  0.848  0.768     0.693   0.691    19.5    
+Full pipeline · bge-small-en-v1.5               0.636  0.801  0.901  0.814     0.728   0.728    22.9    
+Dense · multilingual-e5-small                   0.444  0.642  0.781  0.674     0.565   0.563    16.5    
+Hybrid RRF · multilingual-e5-small              0.424  0.616  0.815  0.712     0.549   0.564    17.7    
+Hybrid RRF + citations · multilingual-e5-small  0.556  0.675  0.834  0.754     0.642   0.649    17.6    
+Full pipeline · multilingual-e5-small           0.576  0.722  0.848  0.771     0.669   0.682    20.4    
+Dense · bge-base-en-v1.5                        0.530  0.695  0.821  0.722     0.624   0.618    34.5    
+Hybrid RRF · bge-base-en-v1.5                   0.464  0.662  0.801  0.702     0.581   0.590    37.1    
+Hybrid RRF + citations · bge-base-en-v1.5       0.596  0.735  0.841  0.760     0.678   0.681    37.1    
+Full pipeline · bge-base-en-v1.5                0.616  0.788  0.894  0.808     0.714   0.719    41.3    
+
+nDCG@10 by question type:
+Retriever                                       layman (111)  citation (20)  crossref (10)  hinglish (10)
+----------------------------------------------  ------------  -------------  -------------  -------------
+BM25                                            0.498         0.623          0.340          0.039        
+Dense · bge-small-en-v1.5                       0.697         0.496          0.220          0.125        
+Hybrid RRF · bge-small-en-v1.5                  0.667         0.614          0.384          0.088        
+Hybrid RRF + citations · bge-small-en-v1.5      0.667         1.000          0.938          0.088        
+Full pipeline · bge-small-en-v1.5               0.688         1.000          0.938          0.417        
+Dense · multilingual-e5-small                   0.635         0.594          0.206          0.065        
+Hybrid RRF · multilingual-e5-small              0.610         0.633          0.384          0.095        
+Hybrid RRF + citations · multilingual-e5-small  0.610         1.000          0.938          0.095        
+Full pipeline · multilingual-e5-small           0.643         1.000          0.964          0.207        
+Dense · bge-base-en-v1.5                        0.708         0.568          0.306          0.026        
+Hybrid RRF · bge-base-en-v1.5                   0.658         0.610          0.349          0.041        
+Hybrid RRF + citations · bge-base-en-v1.5       0.658         1.000          0.938          0.041        
+Full pipeline · bge-base-en-v1.5                0.686         1.000          0.938          0.315        
+
+Recall@8 by question type:
+Retriever                                       layman (111)  citation (20)  crossref (10)  hinglish (10)
+----------------------------------------------  ------------  -------------  -------------  -------------
+BM25                                            0.624         0.800          0.333          0.050        
+Dense · bge-small-en-v1.5                       0.800         0.650          0.250          0.183        
+Hybrid RRF · bge-small-en-v1.5                  0.773         0.850          0.533          0.100        
+Hybrid RRF + citations · bge-small-en-v1.5      0.773         1.000          0.917          0.100        
+Full pipeline · bge-small-en-v1.5               0.798         1.000          0.917          0.528        
+Dense · multilingual-e5-small                   0.745         0.800          0.283          0.033        
+Hybrid RRF · multilingual-e5-small              0.755         0.900          0.483          0.083        
+Hybrid RRF + citations · multilingual-e5-small  0.755         1.000          0.917          0.083        
+Full pipeline · multilingual-e5-small           0.761         1.000          0.967          0.225        
+Dense · bge-base-en-v1.5                        0.806         0.800          0.300          0.050        
+Hybrid RRF · bge-base-en-v1.5                   0.762         0.800          0.433          0.100        
+Hybrid RRF + citations · bge-base-en-v1.5       0.762         1.000          0.917          0.100        
+Full pipeline · bge-base-en-v1.5                0.792         1.000          0.917          0.495        
+
+Vector quantisation (dense retrieval, int8 vs float32):
+Model                  dims  nDCG@10 f32  nDCG@10 int8  R@8 f32  R@8 int8  index MB int8  index MB f32
+---------------------  ----  -----------  ------------  -------  --------  -------------  ------------
+bge-small-en-v1.5      384   0.602        0.601         0.703    0.703     3.2            12.7        
+multilingual-e5-small  384   0.563        0.563         0.674    0.674     3.2            12.7        
+bge-base-en-v1.5       768   0.616        0.618         0.722    0.722     6.4            25.5        
+
+Reranking headroom: a perfect reranker of the production top 20 could raise
+  Hit@8 0.907 -> at most 0.940 (+0.033), Recall@8 0.818 -> at most 0.885 (+0.067)
+
+2. RETRIEVAL KNOBS (ablation)
+------------------------------------------------------------------------------
+Hybrid RRF + citation routing with bge-small-en-v1.5; knobs chosen on the dev half (78 questions),
+confirmed on the held-out test half (73 questions). Shipped: heading boost + act scope + BM25 weight 0.5 + counterparts.
+
+Configuration                                                  dev nDCG@10  dev R@8  test nDCG@10  test R@8
+-------------------------------------------------------------  -----------  -------  ------------  --------
+Hybrid + citations (baseline)                                  0.703        0.801    0.678         0.733   
++ heading boost (BM25)                                         0.708        0.800    0.683         0.743   
++ act scope                                                    0.703        0.801    0.683         0.733   
+weights bm25 0.5 / dense 1                                     0.721        0.821    0.696         0.775   
+weights bm25 1 / dense 0.5                                     0.690        0.798    0.657         0.733   
++ heading boost + act scope                                    0.708        0.800    0.688         0.743   
++ heading boost + act scope, bm25 0.5                          0.725        0.824    0.702         0.782   
++ heading boost + act scope, dense 0.5                         0.690        0.787    0.664         0.732   
++ counterparts old->new                                        0.700        0.790    0.680         0.735   
++ counterparts both ways                                       0.692        0.794    0.689         0.755   
++ heading boost + act scope, bm25 0.5 + counterparts old->new  0.723        0.801    0.704         0.782   
++ heading boost + act scope, bm25 0.5 + counterparts both      0.718        0.792    0.707         0.785   
+
+3. CHUNKING
+------------------------------------------------------------------------------
+Fixed-size windows: 1000 chars, 200 overlap, no headers (9054 windows) vs
+structure-aware provision chunks with headers (8299 chunks). Model: bge-small-en-v1.5.
+
+Configuration                                 Hit@1  Hit@8  Recall@8  MRR@10  nDCG@10
+--------------------------------------------  -----  -----  --------  ------  -------
+Fixed windows · BM25                          0.199  0.543  0.480     0.322   0.403  
+Fixed windows · Dense bge-small-en-v1.5       0.338  0.656  0.546     0.435   0.468  
+Fixed windows · Hybrid RRF bge-small-en-v1.5  0.331  0.642  0.561     0.442   0.505  
+Provision chunks · BM25                       0.351  0.675  0.590     0.472   0.474  
+Provision chunks · Dense                      0.490  0.788  0.703     0.602   0.601  
+Provision chunks · Hybrid RRF                 0.483  0.821  0.723     0.594   0.603  
+
+4. COMPONENTS
+------------------------------------------------------------------------------
+Old<->new code cross-reference: 1146 IPC/CrPC/Evidence Act provisions linked; 79/81 gold pairs found (97.5%), 0 wrong targets for gold provisions
+Hinglish detector: 10/10 Hinglish questions flagged, 0/146 other questions flagged
+
+5. GENERATION (end-to-end answers)
+------------------------------------------------------------------------------
+32 in-scope + 5 out-of-scope questions. RAG = this pipeline. Baseline = the previous
+prompt-only CourtClerk prompt (no retrieval). Both sides generated by gemma-4-26b-a4b-it; judge gemma-4-26b-a4b-it,
+grading correctness against the full official text of the labelled provisions and faithfulness against
+exactly the sources the RAG answer was given.
+
+System                  Correct (1-5)  Score>=4  Cites gold  New code (16)  Unmatched cites/ans  OOS declined  Words  Latency s
+----------------------  -------------  --------  ----------  -------------  -------------------  ------------  -----  ---------
+RAG (CourtClerk now)    4.66           0.906     0.656       0.750          0.00                 1.000         287    26.7     
+Baseline (prompt only)  4.66           1.000     0.875       0.563          0.13                 0.800         711    43.0     
+
+RAG faithfulness (claims supported by retrieved sources, 1-5): mean 4.94; fully supported (5): 0.938; >=4: 1.000
+RAG answers whose retrieved sources included a labelled provision: 0.906
+
+Run 1, before the prompt revision (partial answers allowed, Hindi/Hinglish explicitly in scope, empty
+replies retried) and with Hinglish translated by the slow evaluation model, which timed out:
+  correctness RAG 4.09 vs baseline 4.63; RAG faithfulness 4.97; RAG Hinglish 2.29
+
+Correctness by question type (mean 1-5):
+System    layman (14)  citation (4)  crossref (7)  hinglish (7)
+--------  -----------  ------------  ------------  ------------
+RAG       4.93         5.00          4.57          4.00        
+Baseline  4.64         4.50          5.00          4.43        
+
+Column notes: "Cites gold" = the answer names at least one labelled provision; "New code" = among questions
+whose answer lies in the BNS/BNSS/BSA, share of answers citing one of those codes; "Unmatched cites" = section
+numbers the citation detector attached to an indexed Act in which they do not exist. Checked by hand: every
+baseline case was a real section mentioned near another Act (e.g. "Section 498A" beside "CrPC"), i.e. a
+detector attribution error, not an invented section; treat this column as an upper bound on hallucination.

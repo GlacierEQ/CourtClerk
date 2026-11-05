@@ -1,42 +1,30 @@
-<div class="container">
-  <div class="row justify-content-center mt-5">
-    <div class="col-md-6">
-      <div class="card">
-        <div class="card-header bg-primary text-white text-center">
-          <h3>Login</h3>
-        </div>
-        <div class="card-body">
-          <form action="/users/login" method="POST">
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                class="form-control"
-                placeholder="Enter your email"
-                required
-              />
-            </div>
-            <div class="mb-3">
-              <label for="password" class="form-label">Password</label>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                class="form-control"
-                placeholder="Enter your password"
-                required
-              />
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Login</button>
-          </form>
-          <div class="mt-4 text-center">
-            <p>Don't have an account? <a href="/users/register">Register</a></p>
-            <a href="/" class="btn btn-link">Back to Home</a>
-          </div>
-        </div>
-      </div>
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <a href="/" class="auth-brand"><span class="auth-mark">§</span> CourtClerk</a>
+    <div>
+      <h2>Indian law, answered from the official text.</h2>
+      <p>Every answer cites the section it relies on, from the Constitution to the Bharatiya Nyaya Sanhita.</p>
     </div>
-  </div>
-</div> 
+    <div class="auth-quote">“No person shall be deprived of his life or personal liberty except according to procedure established by law.”<span>Article 21, Constitution of India</span></div>
+  </aside>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <a href="/" class="auth-brand d-lg-none mb-4"><span class="auth-mark">§</span> CourtClerk</a>
+      <h1>Welcome back</h1>
+      <p class="auth-sub">Log in to continue your consultations.</p>
+      <form action="/users/login" method="POST" class="auth-form">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="mb-4">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Your password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 auth-submit">Log in</button>
+      </form>
+      <p class="auth-switch">New to CourtClerk? <a href="/users/register">Create an account</a></p>
+    </div>
+  </section>
+</div>

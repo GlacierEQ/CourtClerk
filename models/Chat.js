@@ -1,5 +1,19 @@
 const mongoose = require('mongoose');
 
+// A statute provision the AI answer was grounded in (see rag/index.js).
+const SourceSchema = new mongoose.Schema({
+  n: Number,
+  provision: String,
+  label: String,
+  heading: String,
+  act: String,
+  status: String,
+  page: Number,
+  url: String,
+  excerpt: String,
+  cited: Boolean
+}, { _id: false });
+
 const MessageSchema = new mongoose.Schema({
   sender: {
     type: mongoose.Schema.Types.ObjectId,
@@ -9,6 +23,10 @@ const MessageSchema = new mongoose.Schema({
   content: {
     type: String,
     required: true
+  },
+  sources: {
+    type: [SourceSchema],
+    default: undefined
   },
   timestamp: {
     type: Date,
@@ -52,6 +70,16 @@ ChatSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();
 });
+
+// Owner or participant (client <-> lawyer chats are one shared document).
+ChatSchema.methods.hasMember = function (userId) {
+  const id = String(userId);
+  return String(this.user) === id || (this.participants || []).some(p => String(p._id || p) === id);
+};
+
+ChatSchema.statics.forUser = function (userId) {
+  return this.find({ $or: [{ user: userId }, { participants: userId }] }).sort({ updatedAt: -1 });
+};
 
 const Chat = mongoose.model('Chat', ChatSchema);
 

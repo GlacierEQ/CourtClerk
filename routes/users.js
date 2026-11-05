@@ -3,7 +3,8 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const passport = require('passport');
 const User = require('../models/User');
-const { forwardAuthenticated } = require('../middleware/auth');
+const { ensureAuthenticated, forwardAuthenticated } = require('../middleware/auth');
+const { loginLimiter, registerLimiter } = require('../middleware/rateLimit');
 
 // Login Page
 router.get('/login', forwardAuthenticated, (req, res) => {
@@ -22,7 +23,7 @@ router.get('/register', forwardAuthenticated, (req, res) => {
 });
 
 // Register Handle
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   const { name, email, password, password2, userType } = req.body;
   let errors = [];
 
@@ -37,7 +38,7 @@ router.post('/register', async (req, res) => {
   }
 
   // Check password length
-  if (password.length < 6) {
+  if (!password || password.length < 6) {
     errors.push({ msg: 'Password should be at least 6 characters' });
   }
 
@@ -47,60 +48,34 @@ router.post('/register', async (req, res) => {
   }
 
   if (errors.length > 0) {
-    res.render('register', {
-      errors,
-      name,
-      email,
-      userType
-    });
-  } else {
-    try {
-      // Check if user exists
-      const existingUser = await User.findOne({ email: email });
-      
-      if (existingUser) {
-        errors.push({ msg: 'Email is already registered' });
-        return res.render('register', {
-          errors,
-          name,
-          email,
-          userType
-        });
-      }
+    return res.render('register', { errors, name, email, userType });
+  }
 
-      // Create new user
-      const newUser = new User({
-        name,
-        email,
-        password,
-        userType
-      });
+  try {
+    const normalizedEmail = String(email).trim().toLowerCase();
 
-      // Hash Password
-      bcrypt.genSalt(10, (err, salt) => {
-        bcrypt.hash(newUser.password, salt, async (err, hash) => {
-          if (err) throw err;
-          
-          // Set password to hashed
-          newUser.password = hash;
-          
-          // Save user
-          await newUser.save();
-          
-          req.flash('success_msg', 'You are now registered and can log in');
-          res.redirect('/users/login');
-        });
-      });
-    } catch (err) {
-      console.error(err);
-      req.flash('error_msg', 'An error occurred during registration');
-      res.redirect('/users/register');
+    // Check if user exists
+    const existingUser = await User.findOne({ email: { $in: [String(email).trim(), normalizedEmail] } });
+    if (existingUser) {
+      errors.push({ msg: 'Email is already registered' });
+      return res.render('register', { errors, name, email, userType });
     }
+
+    // Create new user with a hashed password
+    const hash = await bcrypt.hash(password, 10);
+    await new User({ name: String(name).trim(), email: normalizedEmail, password: hash, userType }).save();
+
+    req.flash('success_msg', 'You are now registered and can log in');
+    res.redirect('/users/login');
+  } catch (err) {
+    console.error(err);
+    req.flash('error_msg', 'An error occurred during registration');
+    res.redirect('/users/register');
   }
 });
 
 // Login Handle
-router.post('/login', (req, res, next) => {
+router.post('/login', loginLimiter, (req, res, next) => {
   passport.authenticate('local', {
     successRedirect: '/dashboard',
     failureRedirect: '/users/login',
@@ -109,7 +84,7 @@ router.post('/login', (req, res, next) => {
 });
 
 // Logout Handle
-router.get('/logout', (req, res) => {
+router.get('/logout', (req, res, next) => {
   req.logout(function(err) {
     if (err) {
       return next(err);
@@ -120,25 +95,26 @@ router.get('/logout', (req, res) => {
 });
 
 // Profile Page
-router.get('/profile', (req, res) => {
+router.get('/profile', ensureAuthenticated, (req, res) => {
   res.render('profile', {
     user: req.user
   });
 });
 
 // Update Profile
-router.post('/profile', async (req, res) => {
+router.post('/profile', ensureAuthenticated, async (req, res) => {
   try {
     const { name, bio, specialization, hourlyRate, location } = req.body;
-    
+    const rate = Number(hourlyRate);
+
     await User.findByIdAndUpdate(req.user.id, {
       name,
       bio,
       specialization,
-      hourlyRate,
+      hourlyRate: Number.isFinite(rate) && rate >= 0 ? rate : 0,
       location
     });
-    
+
     req.flash('success_msg', 'Profile updated successfully');
     res.redirect('/users/profile');
   } catch (err) {
@@ -148,4 +124,4 @@ router.post('/profile', async (req, res) => {
   }
 });
 
-module.exports = router; 
+module.exports = router;

@@ -1,0 +1,52 @@
+<%
+  const kind = m.mine ? 'user-message' : (m.isAI ? 'ai-message' : 'peer-message');
+  const sources = m.sources || [];
+  const cited = sources.filter(s => s.cited);
+  const shown = cited.length ? cited : sources.slice(0, 4);
+  const rest = sources.filter(s => !shown.includes(s));
+  const badge = s => s.status === 'repealed'
+    ? '<span class="src-badge repealed" title="Repealed on 1 July 2024; still applies to earlier cases">pre-July 2024</span>'
+    : '<span class="src-badge">in force</span>';
+%>
+<div class="message <%= kind %>">
+  <div class="message-avatar">
+    <% if (m.isAI) { %>
+      <div class="ai-avatar"><span>§</span></div>
+    <% } else if (m.senderPicture) { %>
+      <img src="<%= m.senderPicture %>" alt="" class="rounded-circle">
+    <% } else { %>
+      <div class="peer-avatar"><i class="fas fa-user"></i></div>
+    <% } %>
+  </div>
+  <div class="message-content">
+    <% if (!m.mine) { %>
+      <div class="message-sender"><%= m.isAI ? 'CourtClerk' : (m.senderName || 'Advocate') %></div>
+    <% } %>
+    <div class="message-text md"><%- m.html %></div>
+    <% if (sources.length) { %>
+      <div class="sources">
+        <div class="sources-head"><i class="fas fa-book-open"></i> Sources from the official text</div>
+        <% shown.forEach(s => { %>
+          <a class="source" href="<%= s.url %>" target="_blank" rel="noopener" data-n="<%= s.n %>" title="<%= s.excerpt %>">
+            <span class="src-n">[<%= s.n %>]</span>
+            <span class="src-t"><strong><%= s.label %></strong><span><%= s.heading %><%= s.page ? ' · p. ' + s.page : '' %></span></span>
+            <%- badge(s) %>
+          </a>
+        <% }) %>
+        <% if (rest.length) { %>
+          <details class="sources-more">
+            <summary><%= rest.length %> more retrieved provision<%= rest.length === 1 ? '' : 's' %></summary>
+            <% rest.forEach(s => { %>
+              <a class="source" href="<%= s.url %>" target="_blank" rel="noopener" data-n="<%= s.n %>" title="<%= s.excerpt %>">
+                <span class="src-n">[<%= s.n %>]</span>
+                <span class="src-t"><strong><%= s.label %></strong><span><%= s.heading %><%= s.page ? ' · p. ' + s.page : '' %></span></span>
+                <%- badge(s) %>
+              </a>
+            <% }) %>
+          </details>
+        <% } %>
+      </div>
+    <% } %>
+    <time class="message-time" datetime="<%= new Date(m.timestamp).toISOString() %>"></time>
+  </div>
+</div>

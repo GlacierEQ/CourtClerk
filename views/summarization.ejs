@@ -1,37 +1,69 @@
-<div class="container mt-4">
-  <h2>Legal Document Summarizer</h2>
-  <form id="summarizeForm" action="/summarization" method="POST" enctype="multipart/form-data" class="mb-4">
-    <div class="mb-3">
-      <label for="docFile" class="form-label">Upload Document (PDF, Word, or Text)</label>
-      <input class="form-control" type="file" id="docFile" name="docFile" accept=".pdf,.doc,.docx,.txt" required />
+<div class="container-fluid px-0" style="max-width: 980px;">
+  <div class="page-header border-0 pb-0 mb-3">
+    <div>
+      <h2 class="h3 mb-0">Document summarizer</h2>
+      <p class="text-muted small mb-0">Upload a contract, notice or terms and get a plain-language summary with the risky clauses flagged.</p>
     </div>
-    <button type="submit" class="btn btn-primary">Summarize</button>
-  </form>
-  <div id="summaryResult">
-    <% if (summary) { %>
-      <div class="card mt-4">
-        <div class="card-header">Summary</div>
-        <div class="card-body">
-          <p><%= summary.text %></p>
-          <h6>Keywords:</h6>
-          <ul>
-            <% summary.keywords.forEach(function(keyword) { %>
-              <li><%= keyword %></li>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <form id="summarizeForm" action="/summarization" method="POST" enctype="multipart/form-data">
+        <label for="docFile" class="form-label fw-semibold">Document (PDF, Word .docx or text, up to 10 MB)</label>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <input class="form-control" type="file" id="docFile" name="docFile" accept=".pdf,.docx,.txt" required>
+          <button type="submit" class="btn btn-primary px-4 d-inline-flex align-items-center justify-content-center gap-2" id="summarizeBtn">
+            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            <span class="btn-label">Summarize</span>
+          </button>
+        </div>
+        <p class="text-muted small mt-2 mb-0"><i class="fas fa-lock me-1"></i> Files are deleted from the server as soon as the text is extracted.</p>
+      </form>
+    </div>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-danger alert-permanent" role="alert"><%= error %></div>
+  <% } %>
+
+  <% if (summary) { %>
+    <div class="card border-0 shadow-sm summary-card mb-4">
+      <div class="card-header bg-white border-0 pt-4 px-4">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: .08em;">Summary</div>
+        <h3 class="h5 mb-0 mt-1 text-truncate"><%= summary.fileName %></h3>
+      </div>
+      <div class="card-body px-4 pb-4">
+        <% if (summary.truncated) { %>
+          <div class="alert alert-warning alert-permanent small py-2">This document is very long; only the first part was summarized.</div>
+        <% } %>
+        <div class="md"><%- summary.html %></div>
+
+        <% if (summary.trickyTerms && summary.trickyTerms.length) { %>
+          <h4 class="h6 fw-bold mt-4 mb-2"><i class="fas fa-triangle-exclamation text-warning me-2"></i>Clauses to read carefully</h4>
+          <ul class="mb-0">
+            <% summary.trickyTerms.forEach(function (term) { %>
+              <li class="mb-1"><%= term %></li>
             <% }); %>
           </ul>
-          <% if (summary.trickyTerms && summary.trickyTerms.length > 0) { %>
-            <h6>Important/Tricky Terms & Conditions:</h6>
-            <ul>
-              <% summary.trickyTerms.forEach(function(term) { %>
-                <li><%= term %></li>
-              <% }); %>
-            </ul>
-          <% } %>
-        </div>
+        <% } %>
+
+        <% if (summary.keywords && summary.keywords.length) { %>
+          <h4 class="h6 fw-bold mt-4 mb-2">Key terms</h4>
+          <div class="d-flex flex-wrap gap-2">
+            <% summary.keywords.forEach(function (keyword) { %>
+              <span class="badge rounded-pill bg-light text-dark border fw-normal px-3 py-2"><%= keyword %></span>
+            <% }); %>
+          </div>
+        <% } %>
       </div>
-    <% } %>
-  </div>
+    </div>
+  <% } %>
 </div>
 <script>
-  // Optionally, add AJAX for upload and summary display without reload
+  document.getElementById('summarizeForm').addEventListener('submit', function () {
+    var btn = document.getElementById('summarizeBtn');
+    btn.disabled = true;
+    btn.querySelector('.spinner-border').classList.remove('d-none');
+    btn.querySelector('.btn-label').textContent = 'Summarizing…';
+  });
 </script>

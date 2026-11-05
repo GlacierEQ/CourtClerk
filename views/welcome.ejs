@@ -1,74 +1,317 @@
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8 text-center mb-5">
-      <h1 class="display-5 fw-bold mb-3 text-dark">Welcome to <span
-          style="color: var(--primary-color);">CourtClerk</span></h1>
-      <p class="lead text-muted mb-4">
-        Your professional legal assistant. Instant AI guidance and trusted community connections.
-      </p>
+<%
+  const fmt = n => Number(n || 0).toLocaleString('en-IN');
+  const shelves = [
+    { key: 'constitutional', name: 'Constitutional', icon: 'fa-landmark', accent: 'var(--saffron)' },
+    { key: 'criminal', name: 'Criminal', icon: 'fa-scale-balanced', accent: 'var(--red)', wide: true },
+    { key: 'technology', name: 'Technology & Data', icon: 'fa-shield-halved', accent: 'var(--ink-3)' },
+    { key: 'family', name: 'Family & Succession', icon: 'fa-people-roof', accent: 'var(--green)', wide: true },
+    { key: 'civil', name: 'Civil & Procedure', icon: 'fa-file-signature', accent: 'var(--gold)', wide: true },
+    { key: 'labour', name: 'Labour', icon: 'fa-helmet-safety', accent: 'var(--saffron-deep)' },
+    { key: 'consumer', name: 'Consumer & Property', icon: 'fa-cart-shopping', accent: 'var(--green)' }
+  ];
+  const pairs = [
+    ['IPC § 302', 'Punishment for murder', 'BNS § 103', 'Punishment for murder'],
+    ['IPC § 420', 'Cheating', 'BNS § 318', 'Cheating'],
+    ['IPC § 498A', 'Cruelty by husband or relatives', 'BNS § 85', 'Cruelty by husband or relatives'],
+    ['CrPC § 154', 'FIR in cognizable cases', 'BNSS § 173', 'FIR, including e-FIR'],
+    ['CrPC § 438', 'Anticipatory bail', 'BNSS § 482', 'Anticipatory bail'],
+    ['Evidence Act § 65B', 'Electronic records', 'BSA § 63', 'Electronic records']
+  ];
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourtClerk | Indian law, answered from the official text</title>
+  <meta name="description" content="CourtClerk answers questions on Indian central law from the official text of the Constitution, BNS, BNSS, BSA and 36 more Acts, and cites the exact provision.">
+  <meta name="theme-color" content="#0e1726">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
 
-      <div class="d-flex justify-content-center gap-3">
-        <a href="/users/register" class="btn btn-primary btn-lg px-4">Get Started</a>
-        <a href="/users/login" class="btn btn-outline-primary btn-lg px-4">Login</a>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a href="/" class="brand" aria-label="CourtClerk home">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <span class="brand-name">CourtClerk</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#new-law">Old law → New law</a></li>
+        <li><a href="#coverage">Coverage</a></li>
+        <li><a href="#features">Features</a></li>
+        <li class="mobile-only"><a href="/users/login">Log in</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="/users/login" class="nav-login">Log in</a>
+        <a href="/users/register" class="btn btn-primary">Get started</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="row g-4 mb-5">
-    <div class="col-md-6">
-      <div class="card h-100 border-0 shadow-sm hover-elevate">
-        <div class="card-body p-4">
-          <h3 class="h4 card-title mb-3 text-primary">AI Consultation</h3>
-          <p class="card-text text-muted mb-4">
-            Get instant, 24/7 legal guidance based on Indian laws. Our AI analyzes your query and provides structured
-            references to IPC, CrPC, and Constitution.
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Indian central law · official text</span>
+          <h1>Ask the law.<br>Get the <em>section</em>,<br>not a guess.</h1>
+          <p class="hero-lede">
+            CourtClerk answers from the <strong>official text of <%= stats.documents %> central statutes</strong>, from the Constitution to the new Bharatiya Nyaya Sanhita, and shows you exactly which provision says so.
           </p>
-          <a href="/users/login" class="btn btn-link px-0 text-decoration-none fw-bold">Start Consultation <i
-              class="fas fa-arrow-right ms-1"></i></a>
+          <div class="hero-actions">
+            <a href="/users/register" class="btn btn-primary">Start a free consultation <i class="fas fa-arrow-right arrow"></i></a>
+            <a href="#how" class="btn btn-ghost">See how it works</a>
+          </div>
+          <div class="hero-proof">
+            <span><i class="fas fa-circle-check"></i> Cites every claim</span>
+            <span><i class="fas fa-circle-check"></i> IPC and BNS, side by side</span>
+            <span><i class="fas fa-circle-check"></i> English, Hindi &amp; Hinglish</span>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-md-6">
-      <div class="card h-100 border-0 shadow-sm hover-elevate">
-        <div class="card-body p-4">
-          <h3 class="h4 card-title mb-3 text-success">Legal Community</h3>
-          <p class="card-text text-muted mb-4">
-            Connect with verified advocates and legal professionals. Post jobs, browse profiles, and find the right
-            representation for your case.
-          </p>
-          <a href="/users/login" class="btn btn-link px-0 text-decoration-none fw-bold text-success">Join Community <i
-              class="fas fa-arrow-right ms-1"></i></a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row justify-content-center mt-5">
-    <div class="col-lg-10">
-      <div class="card border-0 bg-white shadow-sm">
-        <div class="card-body p-5">
-          <h3 class="text-center mb-5 fw-bold">How It Works</h3>
-
-          <div class="row g-4 text-center">
-            <div class="col-md-4">
-              <h2 class="text-primary fw-bold mb-2">1</h2>
-              <h5 class="fw-bold">Create Account</h5>
-              <p class="small text-muted">Sign up as a client or lawyer to access tailored features.</p>
+        <div class="consult-wrap">
+        <div class="consult" aria-label="Example consultation">
+          <div class="consult-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="title">Consultation</span>
+            <span class="live">grounded</span>
+          </div>
+          <div class="consult-body">
+            <div class="bubble-q reveal d1">What's the punishment for murder now that the IPC is gone?</div>
+            <div class="answer">
+              <div class="who reveal d2"><i class="fas fa-scale-balanced"></i> CourtClerk</div>
+              <p class="reveal d3">Murder is punishable with <strong>death or imprisonment for life</strong>, and a fine, under Section 103(1) of the Bharatiya Nyaya Sanhita, 2023<span class="cite-mark">1</span>.</p>
+              <ul class="reveal d4">
+                <li>For offences committed before 1 July 2024, Section 302 IPC applies, with the same punishment<span class="cite-mark">2</span>.</li>
+                <li>A group of five or more who kill on grounds such as caste, religion or language each face death or life imprisonment<span class="cite-mark">1</span>.</li>
+              </ul>
             </div>
-            <div class="col-md-4">
-              <h2 class="text-primary fw-bold mb-2">2</h2>
-              <h5 class="fw-bold">Consult</h5>
-              <p class="small text-muted">Chat with AI for immediate doubts or connect with experts.</p>
-            </div>
-            <div class="col-md-4">
-              <h2 class="text-primary fw-bold mb-2">3</h2>
-              <h5 class="fw-bold">Resolve</h5>
-              <p class="small text-muted">Get legal clarity, documentation help, and representation.</p>
+            <div class="sources reveal d5">
+              <div class="sources-title">Sources · official text</div>
+              <div class="source">
+                <span class="n">[1]</span>
+                <span class="t"><strong>BNS Section 103</strong><span>Punishment for murder · p. 47</span></span>
+                <span class="badge badge-force">in force</span>
+              </div>
+              <div class="source">
+                <span class="n">[2]</span>
+                <span class="t"><strong>IPC Section 302</strong><span>Punishment for murder</span></span>
+                <span class="badge badge-repealed">pre-July 2024</span>
+              </div>
             </div>
           </div>
         </div>
+          <div class="float-note reveal d6"><i class="fas fa-book-open"></i> Click any source to open the Government PDF at that page.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ledger -->
+    <section class="ledger" aria-label="What is indexed">
+      <div class="wrap ledger-grid">
+        <div class="ledger-item"><div class="num"><%= stats.documents %></div><div class="lbl">central Acts and the Constitution</div></div>
+        <div class="ledger-item"><div class="num"><%= stats.provisions ? fmt(stats.provisions) : '5,000' %><sup>+</sup></div><div class="lbl">sections, articles and rules, each searchable</div></div>
+        <div class="ledger-item"><div class="num"><%= stats.pages ? fmt(stats.pages) : '4,000' %></div><div class="lbl">pages of Government text, read for you</div></div>
+        <div class="ledger-item"><div class="num">2026</div><div class="lbl">Constitution as on 10 September 2026</div></div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">How an answer is made</span>
+          <h2>It reads the statute book before it says a word.</h2>
+          <p>A general chatbot answers from memory and can invent section numbers. CourtClerk looks up the law first, then answers only from what it found.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <h3>You ask, in your words</h3>
+            <p>Describe your situation in plain English, Hindi or Hinglish, or cite a provision directly, like “u/s 138 NI Act”.</p>
+            <div class="tech">citation detection · follow-up aware</div>
+            <svg class="step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>
+          </article>
+          <article class="step">
+            <h3>We search every section</h3>
+            <p>Keyword search finds exact legal terms; semantic search finds meaning. The two rankings are fused, and cited sections jump straight to the top.</p>
+            <div class="tech">BM25 + on-device embeddings · rank fusion · <%= stats.chunks ? fmt(stats.chunks) : '8,000+' %> chunks</div>
+            <svg class="step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>
+          </article>
+          <article class="step">
+            <h3>You get an answer you can check</h3>
+            <p>The model may use only the provisions it was given. Every claim carries a citation that opens the official PDF at the right page.</p>
+            <div class="tech">grounded generation · page-level source links</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Old -> New -->
+    <section class="section transition-band" id="new-law">
+      <div class="wrap switch-grid">
+        <div>
+          <span class="eyebrow">Old law → New law</span>
+          <div class="switch-date">1 July 2024<small>The IPC, CrPC and Evidence Act were replaced by the BNS, BNSS and BSA. Cases before that date still run on the old codes, so CourtClerk indexes both and tells you which one applies.</small></div>
+          <a href="/users/register" class="btn btn-primary">Ask about your section <i class="fas fa-arrow-right arrow"></i></a>
+        </div>
+        <div class="pairs">
+          <% pairs.forEach(([o, oh, n, nh]) => { %>
+            <div class="pair">
+              <div class="old"><code><%= o %></code><small><%= oh %></small></div>
+              <div class="to"><i class="fas fa-arrow-right-long"></i></div>
+              <div class="new"><code><%= n %></code><small><%= nh %></small></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coverage -->
+    <section class="section" id="coverage">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">What's on the shelf</span>
+          <h2><%= stats.documents %> statutes, straight from the Government of India.</h2>
+          <p>Every document is the official English text from India Code and the Legislative Department, split into individual provisions so answers can point to the exact one.</p>
+        </div>
+        <div class="shelf">
+          <% shelves.forEach(s => { const docs = stats.byCategory[s.key] || []; if (!docs.length) return; %>
+            <div class="volume<%= s.wide ? ' wide' : '' %>" style="--accent: <%= s.accent %>">
+              <h3><%= s.name %> <i class="fas <%= s.icon %>"></i></h3>
+              <div class="count"><%= docs.length %> <%= docs.length === 1 ? 'document' : 'Acts' %></div>
+              <ul>
+                <% docs.forEach(d => { %>
+                  <li><span><%= d.short %></span><span><%= d.unit === 'Article' ? 'as on 2026' : (d.status === 'repealed' ? d.year + ' · old' : d.year) %></span></li>
+                <% }) %>
+              </ul>
+            </div>
+          <% }) %>
+          <div class="volume wide volume-note">
+            <h3>Where the text comes from <i class="fas fa-building-columns"></i></h3>
+            <p>Acts are the official English PDFs published on India Code; the Constitution is the Legislative Department edition as on 10 September 2026. The repealed IPC, CrPC and Evidence Act stay on the shelf because cases from before 1 July 2024 are still decided under them.</p>
+            <p class="volume-foot">Every answer links to the page of the PDF it quotes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">More than a chatbot</span>
+          <h2>From first question to the right advocate.</h2>
+        </div>
+        <div class="features">
+          <article class="feature dark">
+            <div class="ico"><i class="fas fa-comments"></i></div>
+            <h3>AI legal consultation</h3>
+            <p>Ask anything about Indian central law and get a structured, cited answer in seconds.</p>
+            <ul>
+              <li><i class="fas fa-square"></i> Answers grounded in official statutes</li>
+              <li><i class="fas fa-square"></i> Old and new criminal codes, side by side</li>
+              <li><i class="fas fa-square"></i> Practical next steps, not just the text</li>
+            </ul>
+            <a class="link" href="/users/register">Start a consultation <i class="fas fa-arrow-right"></i></a>
+          </article>
+          <article class="feature">
+            <div class="ico"><i class="fas fa-user-tie"></i></div>
+            <h3>Find an advocate</h3>
+            <p>Post your matter, receive proposals from lawyers, compare rates and chat with the one you choose.</p>
+            <a class="link" href="/users/register">Join the community <i class="fas fa-arrow-right"></i></a>
+          </article>
+          <article class="feature">
+            <div class="ico"><i class="fas fa-file-contract"></i></div>
+            <h3>Document summarizer</h3>
+            <p>Upload a contract, notice or terms (PDF, DOCX or TXT) and get a plain-language summary with risky clauses flagged.</p>
+            <a class="link" href="/users/register">Summarize a document <i class="fas fa-arrow-right"></i></a>
+          </article>
+        </div>
+
+        <div class="principles" style="margin-top: 72px;">
+          <div class="principle"><h4>Official text only</h4><p>Provisions come from India Code and the Legislative Department, Government of India. Nothing is scraped from blogs.</p></div>
+          <div class="principle"><h4>Shows its work</h4><p>Each answer lists the sections it relied on, with a link to the exact page of the source PDF.</p></div>
+          <div class="principle"><h4>Knows its limits</h4><p>Central laws only, general information rather than legal advice. When the statutes do not answer a question, it says so.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <span class="eyebrow">Free to start</span>
+            <h2>Your rights are already written down. Read them in plain words.</h2>
+            <p>Create an account to ask questions, save consultations and connect with advocates.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="/users/register" class="btn btn-saffron">Create a free account <i class="fas fa-arrow-right"></i></a>
+            <a href="/users/login" class="btn btn-ghost">I already have an account</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="brand" style="margin-bottom: 14px;">
+            <span class="brand-mark" aria-hidden="true">§</span>
+            <span class="brand-name">CourtClerk</span>
+          </a>
+          <p style="max-width: 360px; margin: 0;">Statute texts are © Government of India, sourced from India Code (indiacode.gov.in) and the Legislative Department, Ministry of Law and Justice.</p>
+        </div>
+        <div>
+          <h5>Product</h5>
+          <ul>
+            <li><a href="/users/register">AI consultation</a></li>
+            <li><a href="/users/register">Find an advocate</a></li>
+            <li><a href="/users/register">Document summarizer</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5>Account</h5>
+          <ul>
+            <li><a href="/users/login">Log in</a></li>
+            <li><a href="/users/register">Create account</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-note">
+        <span>© <%= new Date().getFullYear() %> CourtClerk</span>
+        <span>CourtClerk is not a law firm and does not provide legal advice.</span>
       </div>
     </div>
-  </div>
-</div>
+  </footer>
+
+  <script>
+    (function () {
+      var nav = document.getElementById('nav');
+      var toggle = document.getElementById('navToggle');
+      var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      toggle.addEventListener('click', function () {
+        var open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.querySelectorAll('#navLinks a').forEach(function (a) {
+        a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
+      });
+    })();
+  </script>
+</body>
+</html>

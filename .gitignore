@@ -6,3 +6,10 @@ yarn-error.log
 __pycache__/
 *.pyc 
 env/
+# RAG: float32 embedding cache (rebuilt on demand)
+rag/index/cache/
+# Downloaded embedding model weights (fetched on first start)
+rag/models/
+# Only the production model's vectors are committed; benchmark models are rebuilt with npm run rag:build
+rag/index/vectors.*
+!rag/index/vectors.local_Xenova_bge-small-en-v1.5-384.i8

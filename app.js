@@ -8,20 +8,33 @@ const MongoStore = require('connect-mongo');
 const passport = require('passport');
 const flash = require('connect-flash');
 const methodOverride = require('method-override');
+const { globalLimiter } = require('./middleware/rateLimit');
+const { Chat } = require('./models/Chat');
 
 // Initialize Express
 const app = express();
 const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/legal-ai-chat';
+
+if (!process.env.SESSION_SECRET) {
+  console.warn('WARNING: SESSION_SECRET is not set; sessions are signed with an insecure default.');
+}
+
+// Behind Render's proxy: needed for correct client IPs (rate limiting) and secure cookies.
+app.set('trust proxy', 1);
+app.get('/__ip', (req, res) => res.json({ ip: req.ip, chain: req.headers['x-forwarded-for'] }));
+
 
 // Socket.io setup
 const http = require('http').Server(app);
 const io = require('socket.io')(http);
+app.set('io', io);
 
 // Passport config
 require('./config/passport')(passport);
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/legal-ai-chat')
+mongoose.connect(MONGODB_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.log('MongoDB connection error:', err));
 
@@ -32,27 +45,32 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('layout', 'layouts/main');
 
 // Body parser
-app.use(express.urlencoded({ extended: false }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+app.use(express.json({ limit: '100kb' }));
 
 // Method override
 app.use(methodOverride('_method'));
 
-// Static folder
+// Static folders: site assets and the official statute PDFs the answers cite.
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/library', express.static(path.join(__dirname, 'docs'), { maxAge: '7d' }));
 
-// Express session
-app.use(session({
+app.use(globalLimiter);
+
+// Express session (shared with socket.io below)
+const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET || 'secret',
   resave: false,
   saveUninitialized: false,
-  store: MongoStore.create({
-    mongoUrl: process.env.MONGODB_URI || 'mongodb://localhost:27017/legal-ai-chat'
-  }),
+  store: MongoStore.create({ mongoUrl: MONGODB_URI }),
   cookie: {
-    maxAge: 1000 * 60 * 60 * 24 // 1 day
+    maxAge: 1000 * 60 * 60 * 24, // 1 day
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
   }
-}));
+});
+app.use(sessionMiddleware);
 
 // Passport middleware
 app.use(passport.initialize());
@@ -70,38 +88,27 @@ app.use((req, res, next) => {
   next();
 });
 
-// Socket.io connection
-io.on('connection', (socket) => {
-  console.log('A user connected');
+// Socket.io: only signed-in users may connect, and only to chats they belong to.
+// Messages are written through POST /chats/:id/message, which emits to the chat room.
+const onlyForHandshake = middleware => (req, res, next) => (req._query.sid === undefined ? middleware(req, res, next) : next());
+io.engine.use(onlyForHandshake(sessionMiddleware));
+io.engine.use(onlyForHandshake(passport.session()));
+io.engine.use(onlyForHandshake((req, res, next) => {
+  if (req.user) return next();
+  res.writeHead(401);
+  res.end();
+}));
 
-  // Handle chat message
-  socket.on('chatMessage', async (data) => {
+io.on('connection', socket => {
+  const user = socket.request.user;
+  socket.on('joinChat', async chatId => {
     try {
-      // Save message to database
-      const { Chat } = require('./models/Chat');
-      const newMessage = {
-        sender: data.sender,
-        content: data.message,
-        timestamp: new Date()
-      };
-
-      await Chat.findByIdAndUpdate(
-        data.chatId,
-        { $push: { messages: newMessage } }
-      );
-
-      // Emit message to client
-      io.emit('message', {
-        chatId: data.chatId,
-        message: newMessage
-      });
+      if (typeof chatId !== 'string' || !/^[0-9a-fA-F]{24}$/.test(chatId)) return;
+      const chat = await Chat.findById(chatId).select('user participants');
+      if (chat && chat.hasMember(user.id)) socket.join(`chat:${chatId}`);
     } catch (err) {
-      console.error('Error saving message:', err);
+      console.error('joinChat failed:', err.message);
     }
-  });
-
-  socket.on('disconnect', () => {
-    console.log('User disconnected');
   });
 });
 
@@ -118,7 +125,7 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', {
     layout: 'layouts/main',
     user: req.user || null,
-    error: err.message || 'Something went wrong!',
+    error: process.env.NODE_ENV === 'production' ? 'Something went wrong!' : err.message || 'Something went wrong!',
     status: 500
   });
 });
@@ -132,7 +139,10 @@ app.use((req, res) => {
   });
 });
 
-
 http.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
-}); 
+  // Load the legal index (and embedding model) now so the first question does not pay for it.
+  setImmediate(() => {
+    require('./rag').warmup().catch(err => console.error('[rag] index not loaded:', err.message));
+  });
+});

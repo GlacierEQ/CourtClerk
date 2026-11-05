@@ -69,7 +69,7 @@
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                       <span>Budget:</span>
-                      <span class="text-primary">$<%= job.budget.min %> - $<%= job.budget.max %></span>
+                      <span class="text-primary">₹<%= job.budget.min %> - ₹<%= job.budget.max %></span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                       <span>Posted by:</span>
@@ -115,7 +115,7 @@
                             </div>
                           </div>
                         </td>
-                        <td>$<%= app.proposedRate %>/hr</td>
+                        <td>₹<%= app.proposedRate %>/hr</td>
                         <td>
                           <button class="btn btn-sm btn-link" data-bs-toggle="modal" data-bs-target="#coverLetterModal<%= app.lawyer._id %>">
                             View Cover Letter
@@ -190,7 +190,7 @@
           <div class="mb-3">
             <label for="proposedRate" class="form-label">Your Hourly Rate ($)</label>
             <input type="number" class="form-control" id="proposedRate" name="proposedRate" min="1" required>
-            <small class="text-muted">Client's budget: $<%= job.budget.min %> - $<%= job.budget.max %></small>
+            <small class="text-muted">Client's budget: ₹<%= job.budget.min %> - ₹<%= job.budget.max %></small>
           </div>
           <div class="mb-3">
             <label for="coverLetter" class="form-label">Cover Letter</label>
