@@ -60,7 +60,7 @@
                 <div class="mb-3">
                   <label for="rateRange" class="form-label">Hourly Rate</label>
                   <div class="d-flex align-items-center">
-                    <span>$0</span>
+                    <span>₹0</span>
                     <input type="range" class="form-range mx-2" id="rateRange" min="0" max="500" step="10" value="500">
                     <span>$<span id="rateValue">500</span></span>
                   </div>
@@ -93,8 +93,8 @@
                           <span class="text-primary"><%= lawyer.location || 'Not specified' %></span>
                         </div>
                         <div class="d-flex justify-content-between">
-                          <span><i class="fas fa-dollar-sign me-2"></i> Hourly Rate:</span>
-                          <span class="text-primary">$<%= lawyer.hourlyRate || '0' %></span>
+                          <span><i class="fas fa-indian-rupee-sign me-2"></i> Hourly Rate:</span>
+                          <span class="text-primary">₹<%= lawyer.hourlyRate || '0' %></span>
                         </div>
                       </div>
                       

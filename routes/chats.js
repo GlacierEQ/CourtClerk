@@ -1,20 +1,57 @@
 const express = require('express');
 const router = express.Router();
 const { ensureAuthenticated } = require('../middleware/auth');
+const { aiBurstLimiter, aiDailyLimiter } = require('../middleware/rateLimit');
 const { Chat } = require('../models/Chat');
-const User = require('../models/User');
-const aiService = require('../services/aiService');
+const rag = require('../rag');
+const { renderMarkdown } = require('../utils/markdown');
+
+const MAX_MESSAGE_LENGTH = 4000;
+const isObjectId = id => /^[0-9a-fA-F]{24}$/.test(id);
+
+// Loads the chat into req.chat if the signed-in user may see it.
+async function loadChat(req, res, next) {
+  const wantsJson = req.method !== 'GET';
+  const fail = (status, msg) => {
+    if (wantsJson) return res.status(status).json({ error: msg });
+    req.flash('error_msg', msg);
+    return res.redirect('/dashboard');
+  };
+  try {
+    if (!isObjectId(req.params.id)) return fail(400, 'Invalid chat ID');
+    const chat = await Chat.findById(req.params.id);
+    if (!chat || !chat.hasMember(req.user.id)) return fail(404, 'Chat not found');
+    req.chat = chat;
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+function toView(message, userId) {
+  const mine = message.sender && String(message.sender._id || message.sender) === String(userId);
+  return {
+    mine,
+    isAI: !message.sender,
+    senderName: message.sender && message.sender.name,
+    senderPicture: message.sender && message.sender.profilePicture,
+    content: message.content,
+    // AI and human text is Markdown; the renderer sanitises it.
+    html: renderMarkdown(message.content, { citations: !message.sender }),
+    sources: message.sources || [],
+    timestamp: message.timestamp
+  };
+}
+
+// The same partial renders history and new messages, so both look identical.
+const renderMessage = (app, m) =>
+  new Promise((resolve, reject) => app.render('partials/message', { m }, (err, html) => (err ? reject(err) : resolve(html))));
 
 // Get all chats
 router.get('/', ensureAuthenticated, async (req, res) => {
   try {
-    const chats = await Chat.find({ user: req.user.id })
-      .sort({ updatedAt: -1 });
-    
-    res.render('chats/index', {
-      user: req.user,
-      chats
-    });
+    const chats = await Chat.forUser(req.user.id);
+    res.render('chats/index', { user: req.user, chats });
   } catch (err) {
     console.error('Error fetching chats:', err);
     req.flash('error_msg', 'An error occurred while fetching chats');
@@ -25,20 +62,14 @@ router.get('/', ensureAuthenticated, async (req, res) => {
 // Create new chat
 router.get('/new', ensureAuthenticated, async (req, res) => {
   try {
-    console.log('Creating new chat for user:', req.user.id);
-    
-    const newChat = new Chat({
+    const newChat = await new Chat({
       title: 'New Chat',
       user: req.user.id,
       isAIChat: true,
       messages: [],
       participants: [req.user.id]
-    });
-    
-    const savedChat = await newChat.save();
-    console.log('New chat created:', savedChat._id);
-    
-    res.redirect(`/chats/${savedChat._id}`);
+    }).save();
+    res.redirect(`/chats/${newChat._id}`);
   } catch (err) {
     console.error('Error creating new chat:', err);
     req.flash('error_msg', 'An error occurred while creating a new chat');
@@ -47,40 +78,20 @@ router.get('/new', ensureAuthenticated, async (req, res) => {
 });
 
 // Get single chat
-router.get('/:id', ensureAuthenticated, async (req, res) => {
+router.get('/:id', ensureAuthenticated, loadChat, async (req, res) => {
   try {
-    // Validate if the ID is a valid MongoDB ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
-      console.log('Invalid chat ID format:', req.params.id);
-      req.flash('error_msg', 'Invalid chat ID');
-      return res.redirect('/dashboard');
-    }
-
-    console.log('Fetching chat:', req.params.id);
-    const chat = await Chat.findById(req.params.id)
-      .populate('messages.sender', 'name profilePicture userType');
-    
-    // Check if chat exists and belongs to user
-    if (!chat) {
-      console.log('Chat not found:', req.params.id);
-      req.flash('error_msg', 'Chat not found');
-      return res.redirect('/dashboard');
-    }
-    
-    if (chat.user.toString() !== req.user.id) {
-      console.log('Unauthorized access attempt. Chat user:', chat.user, 'Current user:', req.user.id);
-      req.flash('error_msg', 'You do not have permission to view this chat');
-      return res.redirect('/dashboard');
-    }
-    
-    // Get all chats for sidebar
-    const chats = await Chat.find({ user: req.user.id })
-      .sort({ updatedAt: -1 });
-    
+    await req.chat.populate([
+      { path: 'messages.sender', select: 'name profilePicture userType' },
+      { path: 'participants', select: 'name profilePicture userType' }
+    ]);
+    const chats = await Chat.forUser(req.user.id);
+    const counterpart = req.chat.isAIChat ? null : req.chat.participants.find(p => String(p._id) !== String(req.user.id));
     res.render('chats/chat', {
       user: req.user,
-      chat,
-      chats
+      chat: req.chat,
+      chats,
+      counterpart,
+      messages: req.chat.messages.map(m => toView(m, req.user.id))
     });
   } catch (err) {
     console.error('Error fetching chat:', err);
@@ -90,57 +101,27 @@ router.get('/:id', ensureAuthenticated, async (req, res) => {
 });
 
 // Update chat title
-router.put('/:id/title', ensureAuthenticated, async (req, res) => {
+router.put('/:id/title', ensureAuthenticated, loadChat, async (req, res) => {
   try {
-    const { title } = req.body;
-    
-    // Validate if the ID is a valid MongoDB ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
-      req.flash('error_msg', 'Invalid chat ID');
-      return res.redirect('/dashboard');
-    }
-    
-    const chat = await Chat.findById(req.params.id);
-    
-    // Check if chat exists and belongs to user
-    if (!chat || chat.user.toString() !== req.user.id) {
-      req.flash('error_msg', 'Chat not found');
-      return res.redirect('/dashboard');
-    }
-    
-    chat.title = title;
-    chat.updatedAt = Date.now();
-    
-    await chat.save();
-    
-    req.flash('success_msg', 'Chat title updated');
-    res.redirect(`/chats/${chat.id}`);
+    const title = String(req.body.title || '').trim().slice(0, 120);
+    if (!title) return res.status(400).json({ error: 'Title cannot be empty' });
+    req.chat.title = title;
+    await req.chat.save();
+    res.json({ success: true, title });
   } catch (err) {
     console.error('Error updating chat title:', err);
-    req.flash('error_msg', 'An error occurred while updating the chat title');
-    res.redirect('/dashboard');
+    res.status(500).json({ error: 'An error occurred while updating the chat title' });
   }
 });
 
-// Delete chat
-router.delete('/:id', ensureAuthenticated, async (req, res) => {
+// Delete chat (owner only)
+router.delete('/:id', ensureAuthenticated, loadChat, async (req, res) => {
   try {
-    // Validate if the ID is a valid MongoDB ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
-      req.flash('error_msg', 'Invalid chat ID');
-      return res.redirect('/dashboard');
+    if (String(req.chat.user) !== String(req.user.id)) {
+      req.flash('error_msg', 'Only the person who started this chat can delete it');
+      return res.redirect(`/chats/${req.chat.id}`);
     }
-    
-    const chat = await Chat.findById(req.params.id);
-    
-    // Check if chat exists and belongs to user
-    if (!chat || chat.user.toString() !== req.user.id) {
-      req.flash('error_msg', 'Chat not found');
-      return res.redirect('/dashboard');
-    }
-    
-    await Chat.deleteOne({ _id: req.params.id });
-    
+    await Chat.deleteOne({ _id: req.chat._id });
     req.flash('success_msg', 'Chat deleted');
     res.redirect('/dashboard');
   } catch (err) {
@@ -150,88 +131,66 @@ router.delete('/:id', ensureAuthenticated, async (req, res) => {
   }
 });
 
-// Send message to AI
-router.post('/:id/message', ensureAuthenticated, async (req, res) => {
+// AI limits apply to AI chats only; client <-> lawyer messages are not metered.
+const meterAI = (req, res, next) => (req.chat.isAIChat ? aiBurstLimiter(req, res, err => (err ? next(err) : aiDailyLimiter(req, res, next))) : next());
+
+// Send a message (AI chats get a grounded answer; lawyer chats are relayed live)
+router.post('/:id/message', ensureAuthenticated, loadChat, meterAI, async (req, res) => {
+  const message = String(req.body.message || '').trim();
+  if (!message) return res.status(400).json({ error: 'Message cannot be empty' });
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)` });
+  }
+
+  const chat = req.chat;
+  const userMessage = { sender: req.user.id, content: message, timestamp: new Date() };
+
   try {
-    const { message } = req.body;
-    
-    // Validate if the ID is a valid MongoDB ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
-      return res.status(400).json({ error: 'Invalid chat ID' });
+    if (!chat.isAIChat) {
+      chat.messages.push(userMessage);
+      await chat.save();
+      const saved = chat.messages[chat.messages.length - 1];
+      const mine = toView(saved, req.user.id);
+      // Everyone else in the room sees it as an incoming message from this user.
+      const theirs = { ...mine, mine: false, senderName: req.user.name, senderPicture: req.user.profilePicture };
+      req.app.get('io').to(`chat:${chat.id}`).emit('message', {
+        chatId: chat.id,
+        senderId: String(req.user.id),
+        html: await renderMessage(req.app, theirs)
+      });
+      return res.json({ success: true, userMessageHtml: await renderMessage(req.app, mine) });
     }
-    
-    const chat = await Chat.findById(req.params.id);
-    
-    // Check if chat exists and belongs to user
-    if (!chat || chat.user.toString() !== req.user.id) {
-      return res.status(404).json({ error: 'Chat not found' });
-    }
-    
-    // Add user message
-    chat.messages.push({
-      sender: req.user.id,
-      content: message,
-      timestamp: new Date()
-    });
-    
-    // Get AI response from the legal advice service
-    const aiResponse = await aiService.getLegalAdvice(message);
-    
-    // Add AI message
-    chat.messages.push({
-      sender: null, // null sender indicates AI
-      content: aiResponse,
-      timestamp: new Date()
-    });
-    
-    chat.updatedAt = Date.now();
-    
+
+    const history = chat.messages.slice(-6).map(m => ({ role: m.sender ? 'user' : 'assistant', content: m.content }));
+    const result = await rag.answer(message, { history });
+
+    chat.messages.push(userMessage);
+    chat.messages.push({ sender: null, content: result.answer, sources: result.sources, timestamp: new Date() });
+    if (chat.title === 'New Chat') chat.title = message.length > 60 ? `${message.slice(0, 57).trim()}…` : message;
     await chat.save();
-    
+
     res.json({
       success: true,
-      userMessage: {
-        content: message,
-        sender: {
-          _id: req.user.id,
-          name: req.user.name,
-          profilePicture: req.user.profilePicture
-        },
-        timestamp: new Date()
-      },
-      aiMessage: {
-        content: aiResponse,
-        sender: null,
-        timestamp: new Date()
-      }
+      title: chat.title,
+      userMessageHtml: await renderMessage(req.app, toView(chat.messages[chat.messages.length - 2], req.user.id)),
+      aiMessageHtml: await renderMessage(req.app, toView(chat.messages[chat.messages.length - 1], req.user.id)),
+      timings: result.timings
     });
   } catch (err) {
     console.error('Error sending message:', err);
-    res.status(500).json({ error: 'An error occurred while sending the message' });
+    const busy = /429|RESOURCE_EXHAUSTED|503|UNAVAILABLE/i.test(String(err && err.message));
+    res.status(busy ? 503 : 500).json({
+      error: busy ? 'The AI service is busy right now. Please try again in a minute.' : 'An error occurred while sending the message'
+    });
   }
 });
 
-// Clear chat messages
-router.post('/:id/clear', ensureAuthenticated, async (req, res) => {
+// Clear chat messages (owner only)
+router.post('/:id/clear', ensureAuthenticated, loadChat, async (req, res) => {
   try {
-    // Validate if the ID is a valid MongoDB ObjectId
-    if (!req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
-      return res.status(400).json({ error: 'Invalid chat ID' });
-    }
-    
-    const chat = await Chat.findById(req.params.id);
-    
-    // Check if chat exists and belongs to user
-    if (!chat || chat.user.toString() !== req.user.id) {
-      return res.status(404).json({ error: 'Chat not found' });
-    }
-    
-    // Clear messages array but keep the chat
-    chat.messages = [];
-    chat.updatedAt = Date.now();
-    
-    await chat.save();
-    
+    if (String(req.chat.user) !== String(req.user.id)) return res.status(403).json({ error: 'Only the chat owner can clear it' });
+    req.chat.messages = [];
+    await req.chat.save();
     res.json({ success: true });
   } catch (err) {
     console.error('Error clearing chat:', err);
@@ -239,4 +198,4 @@ router.post('/:id/clear', ensureAuthenticated, async (req, res) => {
   }
 });
 
-module.exports = router; 
+module.exports = router;

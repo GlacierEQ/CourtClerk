@@ -3,11 +3,31 @@
   "version": "1.0.0",
   "description": "A web chat application for AI and legal professional interactions",
   "main": "app.js",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "docs:fetch": "node scripts/fetch-docs.js",
+    "rag:build": "node scripts/build-index.js",
+    "rag:labels": "node rag/eval/check-labels.js",
+    "rag:eval": "node rag/eval/evaluate.js retrieval --models local:Xenova/bge-small-en-v1.5 && node rag/eval/evaluate.js ablation && node rag/eval/evaluate.js chunking && node rag/eval/evaluate.js report",
+    "rag:eval:generation": "node rag/eval/evaluate.js generation --limit 38 --concurrency 4 --gen-model gemma-4-26b-a4b-it --judge-model gemma-4-26b-a4b-it --rewrite-model gemma-4-26b-a4b-it && node rag/eval/evaluate.js report"
+  },
+  "nodemonConfig": {
+    "ignore": [
+      "rag/index/*",
+      "rag/models/*",
+      "rag/eval/results/*",
+      "uploads/*",
+      "docs/*"
+    ]
   },
   "dependencies": {
+    "@google/genai": "^1.38.0",
+    "@huggingface/transformers": "^4.3.2",
+    "axios": "^1.8.4",
     "bcryptjs": "^2.4.3",
     "connect-flash": "^0.1.1",
     "connect-mongo": "^5.0.0",
@@ -15,14 +35,20 @@
     "ejs": "^3.1.9",
     "express": "^4.22.1",
     "express-ejs-layouts": "^2.5.1",
+    "express-rate-limit": "^8.7.2",
     "express-session": "^1.17.3",
+    "mammoth": "^1.9.0",
+    "marked": "^18.1.2",
     "method-override": "^3.0.0",
     "mongoose": "^7.5.0",
+    "multer": "^1.4.5-lts.2",
     "passport": "^0.6.0",
     "passport-local": "^1.0.0",
+    "pdf-parse": "^1.1.1",
+    "sanitize-html": "^2.18.1",
     "socket.io": "^4.7.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"
   }
-} 
+}

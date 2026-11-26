@@ -92,11 +92,15 @@ router.get('/jobs/:id', ensureAuthenticated, async (req, res) => {
       return res.redirect('/community');
     }
     
+    // Hide applications whose lawyer account no longer exists (the view dereferences app.lawyer)
+    job.applications = job.applications.filter(app => app.lawyer);
+
     // Check if user has already applied (for lawyers)
     let hasApplied = false;
     if (req.user.userType === 'lawyer') {
-      hasApplied = job.applications.some(app => 
-        app.lawyer._id.toString() === req.user.id
+      // app.lawyer is null when the applicant's account was deleted
+      hasApplied = job.applications.some(app =>
+        app.lawyer && app.lawyer._id.toString() === req.user.id
       );
     }
     
@@ -186,9 +190,7 @@ router.post('/jobs/:jobId/applications/:appId/accept', ensureAuthenticated, asyn
     
     await job.save();
     
-    // Create a chat between client and lawyer
-    const lawyer = await User.findById(application.lawyer);
-    
+    // One chat shared by client and lawyer (both are participants, so both see every message)
     const newChat = new Chat({
       title: `Job: ${job.title}`,
       user: req.user.id,
@@ -199,22 +201,8 @@ router.post('/jobs/:jobId/applications/:appId/accept', ensureAuthenticated, asyn
         content: `I've accepted your application for "${job.title}". Let's discuss the details.`
       }]
     });
-    
+
     await newChat.save();
-    
-    // Create the same chat for the lawyer
-    const lawyerChat = new Chat({
-      title: `Job: ${job.title}`,
-      user: application.lawyer,
-      isAIChat: false,
-      participants: [req.user.id, application.lawyer],
-      messages: [{
-        sender: req.user.id,
-        content: `I've accepted your application for "${job.title}". Let's discuss the details.`
-      }]
-    });
-    
-    await lawyerChat.save();
     
     req.flash('success_msg', 'Application accepted and chat created');
     res.redirect(`/chats/${newChat.id}`);

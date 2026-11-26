@@ -1,0 +1,22 @@
+{
+  "description": "Well-established correspondences between the repealed and the 2023 criminal codes, used to score the automatically derived crossref.json. Format: [old, new].",
+  "pairs": [
+    ["ipc:302", "bns:103"], ["ipc:300", "bns:101"], ["ipc:299", "bns:100"], ["ipc:304a", "bns:106"], ["ipc:304b", "bns:80"],
+    ["ipc:306", "bns:108"], ["ipc:307", "bns:109"], ["ipc:375", "bns:63"], ["ipc:376", "bns:64"], ["ipc:378", "bns:303"],
+    ["ipc:379", "bns:303"], ["ipc:383", "bns:308"], ["ipc:390", "bns:309"], ["ipc:391", "bns:310"], ["ipc:405", "bns:316"],
+    ["ipc:415", "bns:318"], ["ipc:420", "bns:318"], ["ipc:498a", "bns:85"], ["ipc:499", "bns:356"], ["ipc:500", "bns:356"],
+    ["ipc:503", "bns:351"], ["ipc:506", "bns:351"], ["ipc:354", "bns:74"], ["ipc:354a", "bns:75"], ["ipc:354c", "bns:77"],
+    ["ipc:354d", "bns:78"], ["ipc:124a", "bns:152"], ["ipc:120b", "bns:61"], ["ipc:96", "bns:34"], ["ipc:97", "bns:35"],
+    ["ipc:141", "bns:189"], ["ipc:153a", "bns:196"], ["ipc:279", "bns:281"], ["ipc:294", "bns:296"], ["ipc:295a", "bns:299"],
+    ["ipc:323", "bns:115"], ["ipc:325", "bns:117"], ["ipc:326a", "bns:124"], ["ipc:363", "bns:137"], ["ipc:364a", "bns:140"],
+    ["ipc:441", "bns:329"], ["ipc:463", "bns:336"], ["ipc:465", "bns:336"], ["ipc:509", "bns:79"],
+    ["crpc:41", "bnss:35"], ["crpc:41a", "bnss:35"], ["crpc:50", "bnss:47"], ["crpc:50a", "bnss:48"], ["crpc:57", "bnss:58"],
+    ["crpc:125", "bnss:144"], ["crpc:154", "bnss:173"], ["crpc:156", "bnss:175"], ["crpc:161", "bnss:180"], ["crpc:164", "bnss:183"],
+    ["crpc:167", "bnss:187"], ["crpc:173", "bnss:193"], ["crpc:436", "bnss:478"], ["crpc:437", "bnss:480"], ["crpc:438", "bnss:482"],
+    ["crpc:439", "bnss:483"], ["crpc:482", "bnss:528"], ["crpc:144", "bnss:163"], ["crpc:133", "bnss:152"], ["crpc:190", "bnss:210"],
+    ["crpc:200", "bnss:223"], ["crpc:313", "bnss:351"], ["crpc:320", "bnss:359"], ["crpc:357", "bnss:395"], ["crpc:374", "bnss:415"],
+    ["iea:25", "bsa:23"], ["iea:26", "bsa:23"], ["iea:32", "bsa:26"], ["iea:65b", "bsa:63"], ["iea:101", "bsa:104"],
+    ["iea:113b", "bsa:118"], ["iea:45", "bsa:39"], ["iea:114", "bsa:119"], ["iea:118", "bsa:124"], ["iea:133", "bsa:138"],
+    ["iea:137", "bsa:142"], ["iea:165", "bsa:168"]
+  ]
+}

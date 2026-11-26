@@ -1,0 +1,328 @@
+{
+  "builtAt": "2026-10-31T12:40:59.939Z",
+  "corpusHash": "7b2920605d85103bbad22316205568d18808a0bc",
+  "documents": [
+    {
+      "id": "constitution-of-india",
+      "pages": 402,
+      "provisions": 503,
+      "toc": 501,
+      "tocCovered": 500,
+      "chunks": 710
+    },
+    {
+      "id": "bharatiya-nyaya-sanhita-2023",
+      "pages": 112,
+      "provisions": 358,
+      "toc": 358,
+      "tocCovered": 358,
+      "chunks": 418
+    },
+    {
+      "id": "indian-penal-code-1860",
+      "pages": 119,
+      "provisions": 576,
+      "toc": 548,
+      "tocCovered": 548,
+      "chunks": 618
+    },
+    {
+      "id": "bharatiya-nagarik-suraksha-sanhita-2023",
+      "pages": 282,
+      "provisions": 531,
+      "toc": 531,
+      "tocCovered": 531,
+      "chunks": 733
+    },
+    {
+      "id": "code-of-criminal-procedure-1973",
+      "pages": 237,
+      "provisions": 532,
+      "toc": 532,
+      "tocCovered": 532,
+      "chunks": 705
+    },
+    {
+      "id": "bharatiya-sakshya-adhiniyam-2023",
+      "pages": 54,
+      "provisions": 170,
+      "toc": 170,
+      "tocCovered": 170,
+      "chunks": 196
+    },
+    {
+      "id": "indian-evidence-act-1872",
+      "pages": 61,
+      "provisions": 185,
+      "toc": 184,
+      "tocCovered": 184,
+      "chunks": 209
+    },
+    {
+      "id": "pocso-act-2012",
+      "pages": 20,
+      "provisions": 47,
+      "toc": 47,
+      "tocCovered": 47,
+      "chunks": 57
+    },
+    {
+      "id": "sc-st-atrocities-act-1989",
+      "pages": 20,
+      "provisions": 26,
+      "toc": 26,
+      "tocCovered": 26,
+      "chunks": 43
+    },
+    {
+      "id": "dowry-prohibition-act-1961",
+      "pages": 9,
+      "provisions": 13,
+      "toc": 12,
+      "tocCovered": 12,
+      "chunks": 17
+    },
+    {
+      "id": "code-of-civil-procedure-1908",
+      "pages": 347,
+      "provisions": 171,
+      "toc": 208,
+      "tocCovered": 164,
+      "chunks": 1186
+    },
+    {
+      "id": "indian-contract-act-1872",
+      "pages": 53,
+      "provisions": 263,
+      "toc": 193,
+      "tocCovered": 193,
+      "chunks": 280
+    },
+    {
+      "id": "specific-relief-act-1963",
+      "pages": 20,
+      "provisions": 46,
+      "toc": 46,
+      "tocCovered": 46,
+      "chunks": 50
+    },
+    {
+      "id": "limitation-act-1963",
+      "pages": 27,
+      "provisions": 32,
+      "toc": 30,
+      "tocCovered": 30,
+      "chunks": 54
+    },
+    {
+      "id": "transfer-of-property-act-1882",
+      "pages": 46,
+      "provisions": 146,
+      "toc": 131,
+      "tocCovered": 131,
+      "chunks": 173
+    },
+    {
+      "id": "arbitration-and-conciliation-act-1996",
+      "pages": 53,
+      "provisions": 106,
+      "toc": 104,
+      "tocCovered": 104,
+      "chunks": 148
+    },
+    {
+      "id": "negotiable-instruments-act-1881",
+      "pages": 32,
+      "provisions": 155,
+      "toc": 152,
+      "tocCovered": 152,
+      "chunks": 156
+    },
+    {
+      "id": "right-to-information-act-2005",
+      "pages": 25,
+      "provisions": 31,
+      "toc": 31,
+      "tocCovered": 31,
+      "chunks": 57
+    },
+    {
+      "id": "legal-services-authorities-act-1987",
+      "pages": 21,
+      "provisions": 40,
+      "toc": 38,
+      "tocCovered": 38,
+      "chunks": 51
+    },
+    {
+      "id": "motor-vehicles-act-1988",
+      "pages": 176,
+      "provisions": 256,
+      "toc": 250,
+      "tocCovered": 250,
+      "chunks": 354
+    },
+    {
+      "id": "consumer-protection-act-2019",
+      "pages": 42,
+      "provisions": 107,
+      "toc": 107,
+      "tocCovered": 107,
+      "chunks": 138
+    },
+    {
+      "id": "rera-2016",
+      "pages": 41,
+      "provisions": 92,
+      "toc": 92,
+      "tocCovered": 92,
+      "chunks": 120
+    },
+    {
+      "id": "information-technology-act-2000",
+      "pages": 44,
+      "provisions": 125,
+      "toc": 109,
+      "tocCovered": 109,
+      "chunks": 145
+    },
+    {
+      "id": "digital-personal-data-protection-act-2023",
+      "pages": 25,
+      "provisions": 44,
+      "toc": 44,
+      "tocCovered": 44,
+      "chunks": 60
+    },
+    {
+      "id": "hindu-marriage-act-1955",
+      "pages": 17,
+      "provisions": 37,
+      "toc": 36,
+      "tocCovered": 36,
+      "chunks": 42
+    },
+    {
+      "id": "special-marriage-act-1954",
+      "pages": 30,
+      "provisions": 57,
+      "toc": 57,
+      "tocCovered": 57,
+      "chunks": 73
+    },
+    {
+      "id": "hindu-succession-act-1956",
+      "pages": 17,
+      "provisions": 33,
+      "toc": 28,
+      "tocCovered": 28,
+      "chunks": 44
+    },
+    {
+      "id": "hindu-adoptions-and-maintenance-act-1956",
+      "pages": 12,
+      "provisions": 30,
+      "toc": 29,
+      "tocCovered": 29,
+      "chunks": 32
+    },
+    {
+      "id": "domestic-violence-act-2005",
+      "pages": 15,
+      "provisions": 37,
+      "toc": 37,
+      "tocCovered": 37,
+      "chunks": 47
+    },
+    {
+      "id": "muslim-women-protection-of-rights-on-marriage-act-2019",
+      "pages": 5,
+      "provisions": 8,
+      "toc": 8,
+      "tocCovered": 8,
+      "chunks": 10
+    },
+    {
+      "id": "dissolution-of-muslim-marriages-act-1939",
+      "pages": 3,
+      "provisions": 6,
+      "toc": 5,
+      "tocCovered": 5,
+      "chunks": 8
+    },
+    {
+      "id": "guardians-and-wards-act-1890",
+      "pages": 17,
+      "provisions": 55,
+      "toc": 51,
+      "tocCovered": 51,
+      "chunks": 58
+    },
+    {
+      "id": "prohibition-of-child-marriage-act-2006",
+      "pages": 10,
+      "provisions": 21,
+      "toc": 21,
+      "tocCovered": 21,
+      "chunks": 27
+    },
+    {
+      "id": "senior-citizens-act-2007",
+      "pages": 12,
+      "provisions": 32,
+      "toc": 32,
+      "tocCovered": 32,
+      "chunks": 35
+    },
+    {
+      "id": "indian-succession-act-1925",
+      "pages": 103,
+      "provisions": 392,
+      "toc": 390,
+      "tocCovered": 390,
+      "chunks": 418
+    },
+    {
+      "id": "code-on-wages-2019",
+      "pages": 32,
+      "provisions": 69,
+      "toc": 69,
+      "tocCovered": 69,
+      "chunks": 95
+    },
+    {
+      "id": "industrial-relations-code-2020",
+      "pages": 67,
+      "provisions": 104,
+      "toc": 104,
+      "tocCovered": 104,
+      "chunks": 167
+    },
+    {
+      "id": "code-on-social-security-2020",
+      "pages": 113,
+      "provisions": 164,
+      "toc": 164,
+      "tocCovered": 164,
+      "chunks": 291
+    },
+    {
+      "id": "osh-code-2020",
+      "pages": 84,
+      "provisions": 143,
+      "toc": 143,
+      "tocCovered": 143,
+      "chunks": 235
+    },
+    {
+      "id": "posh-act-2013",
+      "pages": 17,
+      "provisions": 30,
+      "toc": 30,
+      "tocCovered": 30,
+      "chunks": 39
+    }
+  ],
+  "chunkCount": 8299,
+  "embeddings": []
+}

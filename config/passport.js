@@ -8,22 +8,20 @@ module.exports = function(passport) {
   passport.use(
     new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
       try {
-        // Match user
-        const user = await User.findOne({ email: email });
-        
+        // Match user (new accounts are stored lower-case; older ones as typed)
+        const typed = String(email).trim();
+        const user = await User.findOne({ email: { $in: [typed, typed.toLowerCase()] } });
+
         if (!user) {
           return done(null, false, { message: 'That email is not registered' });
         }
 
         // Match password
-        bcrypt.compare(password, user.password, (err, isMatch) => {
-          if (err) throw err;
-          if (isMatch) {
-            return done(null, user);
-          } else {
-            return done(null, false, { message: 'Password incorrect' });
-          }
-        });
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (isMatch) {
+          return done(null, user);
+        }
+        return done(null, false, { message: 'Password incorrect' });
       } catch (err) {
         console.error(err);
         return done(err);
